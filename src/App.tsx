@@ -16,12 +16,12 @@ import { AffiliateLinkModal } from './components/AffiliateLinkModal';
 export const App: React.FC = () => {
   // --- Persistent State ---
   const [globalAffiliateTag, setGlobalAffiliateTag] = useState<string>(() => {
-    return localStorage.getItem('prodguide_global_tag_v2') || '';
+    return localStorage.getItem('prodguide_global_tag_v3') || 'prodguide-21';
   });
 
   const [products, setProducts] = useState<Product[]>(() => {
     try {
-      const saved = localStorage.getItem('prodguide_products_v4');
+      const saved = localStorage.getItem('prodguide_products_v5');
       if (saved) return JSON.parse(saved);
     } catch (e) {
       console.error('Failed to parse saved products', e);
@@ -33,11 +33,11 @@ export const App: React.FC = () => {
   const guides = INITIAL_GUIDES;
 
   useEffect(() => {
-    localStorage.setItem('prodguide_products_v4', JSON.stringify(products));
+    localStorage.setItem('prodguide_products_v5', JSON.stringify(products));
   }, [products]);
 
   useEffect(() => {
-    localStorage.setItem('prodguide_global_tag_v2', globalAffiliateTag);
+    localStorage.setItem('prodguide_global_tag_v3', globalAffiliateTag);
   }, [globalAffiliateTag]);
 
   // --- UI State ---
