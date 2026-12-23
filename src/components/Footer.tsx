@@ -45,7 +45,6 @@ export const Footer: React.FC<FooterProps> = ({
                   <button
                     onClick={() => {
                       onSelectCategory(c.id);
-                      document.getElementById('gadgets-section')?.scrollIntoView({ behavior: 'smooth' });
                     }}
                     className="hover:text-[#0F766E] transition-colors"
                   >

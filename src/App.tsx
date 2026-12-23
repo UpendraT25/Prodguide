@@ -1,16 +1,13 @@
 import React, { useState, useEffect } from 'react';
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import type { Product } from './types';
-import { 
-  INITIAL_CATEGORIES, 
-  INITIAL_PRODUCTS, 
-  INITIAL_GUIDES 
+import {
+  INITIAL_CATEGORIES,
+  INITIAL_PRODUCTS,
 } from './data/initialData';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { HomePage } from './pages/HomePage';
-import { ProductDetailPage } from './pages/ProductDetailPage';
-import { ComparisonDrawer } from './components/ComparisonDrawer';
+import { ProductDetailModal } from './components/ProductDetailModal';
 import { AffiliateLinkModal } from './components/AffiliateLinkModal';
 
 export const App: React.FC = () => {
@@ -30,7 +27,6 @@ export const App: React.FC = () => {
   });
 
   const categories = INITIAL_CATEGORIES;
-  const guides = INITIAL_GUIDES;
 
   useEffect(() => {
     localStorage.setItem('prodguide_products_v5', JSON.stringify(products));
@@ -40,34 +36,12 @@ export const App: React.FC = () => {
     localStorage.setItem('prodguide_global_tag_v3', globalAffiliateTag);
   }, [globalAffiliateTag]);
 
-  // --- UI State ---
+  // --- UI State (Single-Page) ---
   const [searchQuery, setSearchQuery] = useState<string>('');
-  const [comparedProductIds, setComparedProductIds] = useState<string[]>([]);
-  const [isComparisonOpen, setIsComparisonOpen] = useState(false);
+  const [selectedCategory, setSelectedCategory] = useState<string>('all');
+  const [activeProduct, setActiveProduct] = useState<Product | null>(null);
   const [configuringAffiliateProduct, setConfiguringAffiliateProduct] = useState<Product | null>(null);
   const [isGlobalAffiliateModalOpen, setIsGlobalAffiliateModalOpen] = useState(false);
-
-  // --- Comparison Handlers ---
-  const handleToggleCompare = (product: Product) => {
-    setComparedProductIds((prev) => {
-      if (prev.includes(product.id)) {
-        return prev.filter((id) => id !== product.id);
-      }
-      if (prev.length >= 3) {
-        alert('You can compare up to 3 gadgets at a time for optimal side-by-side clarity.');
-        return prev;
-      }
-      return [...prev, product.id];
-    });
-  };
-
-  const handleRemoveCompare = (productId: string) => {
-    setComparedProductIds((prev) => prev.filter((id) => id !== productId));
-  };
-
-  const handleClearCompare = () => {
-    setComparedProductIds([]);
-  };
 
   // --- Affiliate Link Handlers ---
   const handleSaveAffiliateLink = (productId: string, newUrl: string, newRetailer: string) => {
@@ -84,7 +58,6 @@ export const App: React.FC = () => {
     setGlobalAffiliateTag(tag);
     if (!tag.trim()) return;
 
-    // Apply tag to all Amazon links across the catalog
     setProducts((prev) =>
       prev.map((p) => {
         try {
@@ -93,7 +66,7 @@ export const App: React.FC = () => {
             url.searchParams.set('tag', tag.trim());
             return { ...p, buyUrl: url.toString(), affiliateUrl: url.toString() };
           }
-        } catch (e) {
+        } catch {
           // ignore invalid URLs
         }
         return p;
@@ -101,104 +74,79 @@ export const App: React.FC = () => {
     );
   };
 
-  const comparedProducts = products.filter((p) => comparedProductIds.includes(p.id));
+  const handleSelectCategoryFromFooter = (categoryId: string) => {
+    setSelectedCategory(categoryId);
+    const section = document.getElementById('links-section');
+    if (section) {
+      section.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
+
+  const activeCategoryName = activeProduct
+    ? categories.find((c) => c.id === activeProduct.category)?.name || 'Everyday Tech'
+    : '';
 
   return (
-    <BrowserRouter>
-      <div className="min-h-screen bg-[#FAFAF7] text-[#182230] font-sans antialiased flex flex-col selection:bg-[#CCFBF1] selection:text-[#0F766E]">
-        
-        {/* Navigation Bar (No admin panel, pure editorial guide) */}
-        <Navbar
-          comparisonCount={comparedProductIds.length}
-          onOpenComparison={() => setIsComparisonOpen(true)}
+    <div className="min-h-screen bg-[#FAFAF7] text-[#182230] font-sans antialiased flex flex-col selection:bg-[#CCFBF1] selection:text-[#0F766E]">
+      {/* Single-Page Sticky Header */}
+      <Navbar
+        searchQuery={searchQuery}
+        onSearchChange={setSearchQuery}
+        onOpenAffiliateSettings={() => {
+          setConfiguringAffiliateProduct(products[0] || null);
+          setIsGlobalAffiliateModalOpen(true);
+        }}
+        globalAffiliateTag={globalAffiliateTag}
+      />
+
+      {/* Main One-Page Affiliate Link Directory */}
+      <main className="flex-1">
+        <HomePage
+          products={products}
+          categories={categories}
+          selectedCategory={selectedCategory}
+          onSelectCategory={setSelectedCategory}
           searchQuery={searchQuery}
           onSearchChange={setSearchQuery}
-          onOpenAffiliateSettings={() => {
-            // open global affiliate settings modal with first product as reference
-            setConfiguringAffiliateProduct(products[0]);
-            setIsGlobalAffiliateModalOpen(true);
-          }}
-          globalAffiliateTag={globalAffiliateTag}
+          onViewDetails={(product) => setActiveProduct(product)}
+          onConfigureAffiliate={(product) => setConfiguringAffiliateProduct(product)}
         />
+      </main>
 
-        {/* Main Application Routes */}
-        <div className="flex-1">
-          <Routes>
-            {/* Landing & Full Catalog Page */}
-            <Route
-              path="/"
-              element={
-                <HomePage
-                  products={products}
-                  categories={categories}
-                  guides={guides}
-                  comparedProductIds={comparedProductIds}
-                  onToggleCompare={handleToggleCompare}
-                  onOpenComparison={() => setIsComparisonOpen(true)}
-                  onConfigureAffiliate={(prod) => setConfiguringAffiliateProduct(prod)}
-                  searchQuery={searchQuery}
-                  onSearchChange={setSearchQuery}
-                />
-              }
-            />
+      {/* Footer with Affiliate Disclosure */}
+      <Footer
+        categories={categories}
+        onSelectCategory={handleSelectCategoryFromFooter}
+        onOpenAffiliateSettings={() => {
+          setConfiguringAffiliateProduct(products[0] || null);
+          setIsGlobalAffiliateModalOpen(true);
+        }}
+      />
 
-            {/* Dedicated Product Review & Affiliate Detail Page */}
-            <Route
-              path="/product/:id"
-              element={
-                <ProductDetailPage
-                  products={products}
-                  categories={categories}
-                  comparedProductIds={comparedProductIds}
-                  onToggleCompare={handleToggleCompare}
-                  onSaveAffiliateLink={handleSaveAffiliateLink}
-                  onSaveGlobalTag={handleSaveGlobalTag}
-                  currentGlobalTag={globalAffiliateTag}
-                />
-              }
-            />
-          </Routes>
-        </div>
+      {/* Inline Quick Details Modal (No Separate Page) */}
+      <ProductDetailModal
+        product={activeProduct}
+        categoryName={activeCategoryName}
+        onClose={() => setActiveProduct(null)}
+        onConfigureAffiliate={(product) => {
+          setActiveProduct(null);
+          setConfiguringAffiliateProduct(product);
+        }}
+      />
 
-        {/* Global Footer with Affiliate Disclosure */}
-        <Footer
-          categories={categories}
-          onSelectCategory={() => {
-            const section = document.getElementById('gadgets-section');
-            if (section) {
-              section.scrollIntoView({ behavior: 'smooth' });
-            }
-          }}
-          onOpenAffiliateSettings={() => {
-            setConfiguringAffiliateProduct(products[0]);
-            setIsGlobalAffiliateModalOpen(true);
-          }}
-        />
-
-        {/* Side-by-Side Comparison Modal */}
-        <ComparisonDrawer
-          isOpen={isComparisonOpen}
-          onClose={() => setIsComparisonOpen(false)}
-          comparedProducts={comparedProducts}
-          onRemoveProduct={handleRemoveCompare}
-          onClearAll={handleClearCompare}
-        />
-
-        {/* Affiliate Link Customizer Modal */}
-        <AffiliateLinkModal
-          product={configuringAffiliateProduct}
-          isOpen={Boolean(configuringAffiliateProduct) || isGlobalAffiliateModalOpen}
-          onClose={() => {
-            setConfiguringAffiliateProduct(null);
-            setIsGlobalAffiliateModalOpen(false);
-          }}
-          onSaveAffiliateLink={handleSaveAffiliateLink}
-          onSaveGlobalTag={handleSaveGlobalTag}
-          currentGlobalTag={globalAffiliateTag}
-        />
-
-      </div>
-    </BrowserRouter>
+      {/* Affiliate Link & Tag Customizer Modal */}
+      <AffiliateLinkModal
+        product={configuringAffiliateProduct}
+        isOpen={Boolean(configuringAffiliateProduct) || isGlobalAffiliateModalOpen}
+        onClose={() => {
+          setConfiguringAffiliateProduct(null);
+          setIsGlobalAffiliateModalOpen(false);
+        }}
+        onSaveAffiliateLink={handleSaveAffiliateLink}
+        onSaveGlobalTag={handleSaveGlobalTag}
+        currentGlobalTag={globalAffiliateTag}
+      />
+    </div>
   );
 };
 

@@ -1,17 +1,8 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
 import { BrandLogo } from './BrandLogo';
-import { 
-  Menu,
-  X,
-  Search,
-  Sliders,
-  Tag
-} from 'lucide-react';
+import { Menu, X, Search, Tag } from 'lucide-react';
 
 interface NavbarProps {
-  comparisonCount: number;
-  onOpenComparison: () => void;
   searchQuery: string;
   onSearchChange: (q: string) => void;
   onOpenAffiliateSettings?: () => void;
@@ -19,8 +10,6 @@ interface NavbarProps {
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
-  comparisonCount,
-  onOpenComparison,
   searchQuery,
   onSearchChange,
   onOpenAffiliateSettings,
@@ -33,21 +22,22 @@ export const Navbar: React.FC<NavbarProps> = ({
     const element = document.getElementById(id);
     if (element) {
       element.scrollIntoView({ behavior: 'smooth' });
-    } else {
-      window.location.href = `/#${id}`;
     }
   };
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-[#E2E8F0] bg-[#FFFFFF]/95 backdrop-blur-md transition-all shadow-xs">
+    <header className="sticky top-0 z-40 w-full border-b border-[#E2E8F0] bg-[#FFFFFF]/95 backdrop-blur-md shadow-xs">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8 gap-4">
-        
-        {/* Brand Wordmark & SVG Icon */}
-        <Link to="/" className="cursor-pointer flex-shrink-0">
+        {/* Brand Logo (scrolls to top) */}
+        <button
+          type="button"
+          onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+          className="cursor-pointer flex-shrink-0 text-left"
+        >
           <BrandLogo size="md" />
-        </Link>
+        </button>
 
-        {/* Center Search Bar (Always visible on desktop, high usability) */}
+        {/* Center Search Input */}
         <div className="hidden md:flex flex-1 max-w-md mx-4">
           <div className="relative w-full">
             <Search className="absolute left-3.5 top-2.5 h-4 w-4 text-[#526171]" />
@@ -56,16 +46,17 @@ export const Navbar: React.FC<NavbarProps> = ({
               value={searchQuery}
               onChange={(e) => {
                 onSearchChange(e.target.value);
-                const catalog = document.getElementById('gadgets-section');
-                if (catalog && window.scrollY < 200 && e.target.value) {
-                  catalog.scrollIntoView({ behavior: 'smooth' });
+                const section = document.getElementById('links-section');
+                if (section && window.scrollY < 180 && e.target.value) {
+                  section.scrollIntoView({ behavior: 'smooth' });
                 }
               }}
-              placeholder="Search gadgets (e.g. charger, stand, screenbar)..."
+              placeholder="Search recommended gadgets & links..."
               className="w-full rounded-xl border border-[#E2E8F0] bg-[#FAFAF7] pl-10 pr-9 py-2 text-xs text-[#182230] placeholder-[#526171] focus:border-[#0F766E] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#0F766E] transition-all"
             />
             {searchQuery && (
               <button
+                type="button"
                 onClick={() => onSearchChange('')}
                 className="absolute right-3 top-2.5 text-slate-400 hover:text-slate-600"
                 aria-label="Clear search"
@@ -76,53 +67,29 @@ export const Navbar: React.FC<NavbarProps> = ({
           </div>
         </div>
 
-        {/* Center/Right Navigation Links */}
+        {/* Minimal Single-Page Anchor Links */}
         <nav className="hidden lg:flex items-center gap-6 text-xs font-semibold text-[#526171]">
           <button
-            onClick={() => scrollTo('gadgets-section')}
+            type="button"
+            onClick={() => scrollTo('links-section')}
             className="hover:text-[#0F766E] transition-colors"
           >
-            Explore Gadgets
+            All Links
           </button>
           <button
-            onClick={() => scrollTo('guides-section')}
+            type="button"
+            onClick={() => scrollTo('disclosure-section')}
             className="hover:text-[#0F766E] transition-colors"
           >
-            Buying Guides
-          </button>
-          <button
-            onClick={() => scrollTo('standards-section')}
-            className="hover:text-[#0F766E] transition-colors"
-          >
-            Our Standards
+            Disclosure
           </button>
         </nav>
 
         {/* Right Action Area */}
-        <div className="flex items-center gap-2.5 sm:gap-3 flex-shrink-0">
-          
-          {/* Comparison Drawer Button */}
-          <button
-            onClick={onOpenComparison}
-            className={`relative flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition-all ${
-              comparisonCount > 0
-                ? 'border-[#0F766E] bg-[#CCFBF1]/50 text-[#0F766E]'
-                : 'border-[#E2E8F0] bg-white text-[#526171] hover:border-[#CBD5E1]'
-            }`}
-            title="Open side-by-side comparison"
-          >
-            <Sliders className="h-3.5 w-3.5" />
-            <span className="hidden sm:inline">Compare</span>
-            {comparisonCount > 0 && (
-              <span className="flex h-4 w-4 items-center justify-center rounded-full bg-[#0F766E] text-[10px] font-bold text-white">
-                {comparisonCount}
-              </span>
-            )}
-          </button>
-
-          {/* Quick Affiliate Tag Settings Button */}
+        <div className="flex items-center gap-2.5 flex-shrink-0">
           {onOpenAffiliateSettings && (
             <button
+              type="button"
               onClick={onOpenAffiliateSettings}
               className="flex items-center gap-1.5 rounded-xl border border-teal-200 bg-teal-50 px-3 py-2 text-xs font-semibold text-[#0F766E] hover:bg-teal-100 transition-colors"
               title="Set your Amazon Associate Affiliate Tag"
@@ -134,8 +101,8 @@ export const Navbar: React.FC<NavbarProps> = ({
             </button>
           )}
 
-          {/* Mobile hamburger */}
           <button
+            type="button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             className="lg:hidden p-2 rounded-lg text-[#526171] hover:text-[#182230] hover:bg-slate-100"
             aria-label="Toggle menu"
@@ -148,39 +115,35 @@ export const Navbar: React.FC<NavbarProps> = ({
       {/* Mobile Drawer */}
       {mobileMenuOpen && (
         <div className="lg:hidden border-t border-[#E2E8F0] bg-white px-4 py-4 space-y-3">
-          {/* Mobile Search */}
           <div className="relative w-full">
             <Search className="absolute left-3 top-2.5 h-4 w-4 text-[#526171]" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => onSearchChange(e.target.value)}
-              placeholder="Search gadgets..."
+              placeholder="Search gadgets & links..."
               className="w-full rounded-xl border border-[#E2E8F0] bg-[#FAFAF7] pl-9 pr-3 py-2 text-xs text-[#182230] focus:border-[#0F766E] focus:outline-none"
             />
           </div>
 
           <button
-            onClick={() => scrollTo('gadgets-section')}
+            type="button"
+            onClick={() => scrollTo('links-section')}
             className="block w-full text-left py-2 text-xs font-semibold text-[#182230]"
           >
-            Explore Gadgets
+            All Affiliate Links
           </button>
           <button
-            onClick={() => scrollTo('guides-section')}
+            type="button"
+            onClick={() => scrollTo('disclosure-section')}
             className="block w-full text-left py-2 text-xs font-semibold text-[#182230]"
           >
-            Buying Guides
-          </button>
-          <button
-            onClick={() => scrollTo('standards-section')}
-            className="block w-full text-left py-2 text-xs font-semibold text-[#182230]"
-          >
-            Our Editorial Standards
+            Affiliate Disclosure
           </button>
 
           {onOpenAffiliateSettings && (
             <button
+              type="button"
               onClick={() => {
                 setMobileMenuOpen(false);
                 onOpenAffiliateSettings();
@@ -189,9 +152,9 @@ export const Navbar: React.FC<NavbarProps> = ({
             >
               <span className="flex items-center gap-2">
                 <Tag className="h-3.5 w-3.5" />
-                <span>Configure Affiliate Links &amp; ID</span>
+                <span>Manage Affiliate Tag &amp; Links</span>
               </span>
-              <span className="text-[11px] underline">Manage</span>
+              <span className="text-[11px] underline">Edit</span>
             </button>
           )}
         </div>
