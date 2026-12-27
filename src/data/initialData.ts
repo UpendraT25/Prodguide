@@ -41,6 +41,31 @@ export const INITIAL_CATEGORIES: Category[] = [
 
 export const INITIAL_PRODUCTS: Product[] = [
   {
+    id: 'pg-113',
+    name: "VR VALLEY Women's Viscose Blend Printed Short Kurti (Burgundy)",
+    tagline: 'Straight fit casual ethnic top with square neck and full sleeves.',
+    category: 'everyday-essentials',
+    samplePrice: 0,
+    currency: '₹',
+    imageUrl: 'https://m.media-amazon.com/images/I/611Rew0fVQL._SY879_.jpg',
+    description: "VR VALLEY Women's Viscose Blend Printed Short Kurti in Burgundy.",
+    whoItSuits: 'Office, college, and casual everyday wear.',
+    tradeOffs: '',
+    compatibility: [],
+    portability: 'Backpack-ready',
+    easeOfUse: 'Plug-and-play',
+    valueAssessment: '',
+    specs: [
+      { label: 'Amazon ASIN', value: 'B0H9T4HFGZ' },
+    ],
+    buyUrl: 'https://link.amazon/B06BJxu6Y',
+    retailer: 'Amazon',
+    affiliateUrl: 'https://link.amazon/B06BJxu6Y',
+    affiliateLabel: 'Buy on Amazon',
+    isDemo: false,
+    featured: true,
+  },
+  {
     id: 'pg-100',
     name: 'Solimo Stainless Steel Insulated Vacuum Flask',
     tagline: 'Double-walled vacuum insulation keeping beverages hot or cold for 24 hours.',
